@@ -28,6 +28,30 @@ export const REPORT_CATEGORIES: ReportCategoryNode[] = [
     ],
   },
   {
+    category: "bms",
+    label: "BMS",
+    items: [
+      {
+        id: "charging-status",
+        name: "Charging Status",
+        category: "BMS",
+        to: "/report?type=charging-status",
+      },
+    ],
+  },
+  {
+    category: "reconciliation",
+    label: "Reconciliation",
+    items: [
+      {
+        id: "reconciliation",
+        name: "Reconciliation (Planned vs Actual km)",
+        category: "Reconciliation",
+        to: "/report?type=reconciliation",
+      },
+    ],
+  },
+  {
     category: "activity",
     label: "Activity",
     items: [
@@ -2299,6 +2323,8 @@ export const DATE_PRESETS = [
 ];
 
 export const REPORT_CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  bms: "Battery management system, charging telemetry, and connector status.",
+  reconciliation: "Daily planned vs actual distance reconciliation, GPS/Odometer audit, and exception tracking.",
   activity: "Real-time movement, daily trip histories, and stoppage logs.",
   geofence_address: "Zone monitoring, entry/exit logs, and boundary violations.",
   sensor: "Connected peripheral hardware and environmental telemetry.",

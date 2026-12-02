@@ -8,6 +8,7 @@ import {
   FileText,
   ChevronRight,
   Activity,
+  Scale,
   MapPin,
   Cpu,
   Bell,
@@ -36,6 +37,7 @@ import {
   Star,
   X,
   Sparkles,
+  BatteryCharging,
 } from "lucide-react";
 import { useState, useMemo, useEffect, useRef, type ComponentType } from "react";
 import { createPortal } from "react-dom";
@@ -63,6 +65,8 @@ const REPORT_CATEGORY_ICONS: Record<
   ComponentType<{ className?: string }>
 > = {
   activity: Activity,
+  reconciliation: Scale,
+  bms: BatteryCharging,
   geofence_address: MapPin,
   sensor: Cpu,
   alert: Bell,
@@ -92,6 +96,7 @@ const CATEGORY_GROUPS = [
   {
     groupLabel: "OPERATIONS",
     categoryKeys: [
+      "reconciliation",
       "activity",
       "geofence_address",
       "sensor",
@@ -103,6 +108,7 @@ const CATEGORY_GROUPS = [
   {
     groupLabel: "TELEMATICS & ASSETS",
     categoryKeys: [
+      "bms",
       "fuel",
       "adblue",
       "rpm",

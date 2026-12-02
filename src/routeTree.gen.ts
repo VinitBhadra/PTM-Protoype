@@ -10,12 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AllocationDashboardRouteImport } from './routes/allocation-dashboard'
+import { Route as AllocationOperationRouteImport } from './routes/allocation-operation'
+import { Route as ChargingStatusRouteImport } from './routes/charging-status'
 import { Route as ChartsRouteImport } from './routes/charts'
 import { Route as CloudDownloadRouteImport } from './routes/cloud-download'
 import { Route as ComponentsRouteImport } from './routes/components'
+import { Route as DepotDashboardRouteImport } from './routes/depot-dashboard'
+import { Route as DispatchOpsRouteImport } from './routes/dispatch-ops'
 import { Route as FuelDashboardRouteImport } from './routes/fuel-dashboard'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MasterDataRouteImport } from './routes/master-data'
+import { Route as ReadinessDashboardRouteImport } from './routes/readiness-dashboard'
 import { Route as RechargeRouteImport } from './routes/recharge'
+import { Route as ReconciliationRouteImport } from './routes/reconciliation'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as SafetyDashboardRouteImport } from './routes/safety-dashboard'
 import { Route as SettingRouteImport } from './routes/setting'
@@ -26,6 +34,21 @@ import { Route as ZioRouteImport } from './routes/zio'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AllocationDashboardRoute = AllocationDashboardRouteImport.update({
+  id: '/allocation-dashboard',
+  path: '/allocation-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AllocationOperationRoute = AllocationOperationRouteImport.update({
+  id: '/allocation-operation',
+  path: '/allocation-operation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChargingStatusRoute = ChargingStatusRouteImport.update({
+  id: '/charging-status',
+  path: '/charging-status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChartsRoute = ChartsRouteImport.update({
@@ -43,6 +66,16 @@ const ComponentsRoute = ComponentsRouteImport.update({
   path: '/components',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DepotDashboardRoute = DepotDashboardRouteImport.update({
+  id: '/depot-dashboard',
+  path: '/depot-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispatchOpsRoute = DispatchOpsRouteImport.update({
+  id: '/dispatch-ops',
+  path: '/dispatch-ops',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FuelDashboardRoute = FuelDashboardRouteImport.update({
   id: '/fuel-dashboard',
   path: '/fuel-dashboard',
@@ -53,9 +86,24 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MasterDataRoute = MasterDataRouteImport.update({
+  id: '/master-data',
+  path: '/master-data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReadinessDashboardRoute = ReadinessDashboardRouteImport.update({
+  id: '/readiness-dashboard',
+  path: '/readiness-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RechargeRoute = RechargeRouteImport.update({
   id: '/recharge',
   path: '/recharge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReconciliationRoute = ReconciliationRouteImport.update({
+  id: '/reconciliation',
+  path: '/reconciliation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportRoute = ReportRouteImport.update({
@@ -91,12 +139,20 @@ const ZioRoute = ZioRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/allocation-dashboard': typeof AllocationDashboardRoute
+  '/allocation-operation': typeof AllocationOperationRoute
+  '/charging-status': typeof ChargingStatusRoute
   '/charts': typeof ChartsRoute
   '/cloud-download': typeof CloudDownloadRoute
   '/components': typeof ComponentsRoute
+  '/depot-dashboard': typeof DepotDashboardRoute
+  '/dispatch-ops': typeof DispatchOpsRoute
   '/fuel-dashboard': typeof FuelDashboardRoute
   '/login': typeof LoginRoute
+  '/master-data': typeof MasterDataRoute
+  '/readiness-dashboard': typeof ReadinessDashboardRoute
   '/recharge': typeof RechargeRoute
+  '/reconciliation': typeof ReconciliationRoute
   '/report': typeof ReportRoute
   '/safety-dashboard': typeof SafetyDashboardRoute
   '/setting': typeof SettingRoute
@@ -106,12 +162,20 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/allocation-dashboard': typeof AllocationDashboardRoute
+  '/allocation-operation': typeof AllocationOperationRoute
+  '/charging-status': typeof ChargingStatusRoute
   '/charts': typeof ChartsRoute
   '/cloud-download': typeof CloudDownloadRoute
   '/components': typeof ComponentsRoute
+  '/depot-dashboard': typeof DepotDashboardRoute
+  '/dispatch-ops': typeof DispatchOpsRoute
   '/fuel-dashboard': typeof FuelDashboardRoute
   '/login': typeof LoginRoute
+  '/master-data': typeof MasterDataRoute
+  '/readiness-dashboard': typeof ReadinessDashboardRoute
   '/recharge': typeof RechargeRoute
+  '/reconciliation': typeof ReconciliationRoute
   '/report': typeof ReportRoute
   '/safety-dashboard': typeof SafetyDashboardRoute
   '/setting': typeof SettingRoute
@@ -122,12 +186,20 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/allocation-dashboard': typeof AllocationDashboardRoute
+  '/allocation-operation': typeof AllocationOperationRoute
+  '/charging-status': typeof ChargingStatusRoute
   '/charts': typeof ChartsRoute
   '/cloud-download': typeof CloudDownloadRoute
   '/components': typeof ComponentsRoute
+  '/depot-dashboard': typeof DepotDashboardRoute
+  '/dispatch-ops': typeof DispatchOpsRoute
   '/fuel-dashboard': typeof FuelDashboardRoute
   '/login': typeof LoginRoute
+  '/master-data': typeof MasterDataRoute
+  '/readiness-dashboard': typeof ReadinessDashboardRoute
   '/recharge': typeof RechargeRoute
+  '/reconciliation': typeof ReconciliationRoute
   '/report': typeof ReportRoute
   '/safety-dashboard': typeof SafetyDashboardRoute
   '/setting': typeof SettingRoute
@@ -139,12 +211,20 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/allocation-dashboard'
+    | '/allocation-operation'
+    | '/charging-status'
     | '/charts'
     | '/cloud-download'
     | '/components'
+    | '/depot-dashboard'
+    | '/dispatch-ops'
     | '/fuel-dashboard'
     | '/login'
+    | '/master-data'
+    | '/readiness-dashboard'
     | '/recharge'
+    | '/reconciliation'
     | '/report'
     | '/safety-dashboard'
     | '/setting'
@@ -154,12 +234,20 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/allocation-dashboard'
+    | '/allocation-operation'
+    | '/charging-status'
     | '/charts'
     | '/cloud-download'
     | '/components'
+    | '/depot-dashboard'
+    | '/dispatch-ops'
     | '/fuel-dashboard'
     | '/login'
+    | '/master-data'
+    | '/readiness-dashboard'
     | '/recharge'
+    | '/reconciliation'
     | '/report'
     | '/safety-dashboard'
     | '/setting'
@@ -169,12 +257,20 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/allocation-dashboard'
+    | '/allocation-operation'
+    | '/charging-status'
     | '/charts'
     | '/cloud-download'
     | '/components'
+    | '/depot-dashboard'
+    | '/dispatch-ops'
     | '/fuel-dashboard'
     | '/login'
+    | '/master-data'
+    | '/readiness-dashboard'
     | '/recharge'
+    | '/reconciliation'
     | '/report'
     | '/safety-dashboard'
     | '/setting'
@@ -185,12 +281,20 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AllocationDashboardRoute: typeof AllocationDashboardRoute
+  AllocationOperationRoute: typeof AllocationOperationRoute
+  ChargingStatusRoute: typeof ChargingStatusRoute
   ChartsRoute: typeof ChartsRoute
   CloudDownloadRoute: typeof CloudDownloadRoute
   ComponentsRoute: typeof ComponentsRoute
+  DepotDashboardRoute: typeof DepotDashboardRoute
+  DispatchOpsRoute: typeof DispatchOpsRoute
   FuelDashboardRoute: typeof FuelDashboardRoute
   LoginRoute: typeof LoginRoute
+  MasterDataRoute: typeof MasterDataRoute
+  ReadinessDashboardRoute: typeof ReadinessDashboardRoute
   RechargeRoute: typeof RechargeRoute
+  ReconciliationRoute: typeof ReconciliationRoute
   ReportRoute: typeof ReportRoute
   SafetyDashboardRoute: typeof SafetyDashboardRoute
   SettingRoute: typeof SettingRoute
@@ -206,6 +310,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/allocation-dashboard': {
+      id: '/allocation-dashboard'
+      path: '/allocation-dashboard'
+      fullPath: '/allocation-dashboard'
+      preLoaderRoute: typeof AllocationDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/allocation-operation': {
+      id: '/allocation-operation'
+      path: '/allocation-operation'
+      fullPath: '/allocation-operation'
+      preLoaderRoute: typeof AllocationOperationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/charging-status': {
+      id: '/charging-status'
+      path: '/charging-status'
+      fullPath: '/charging-status'
+      preLoaderRoute: typeof ChargingStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/charts': {
@@ -229,6 +354,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/depot-dashboard': {
+      id: '/depot-dashboard'
+      path: '/depot-dashboard'
+      fullPath: '/depot-dashboard'
+      preLoaderRoute: typeof DepotDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispatch-ops': {
+      id: '/dispatch-ops'
+      path: '/dispatch-ops'
+      fullPath: '/dispatch-ops'
+      preLoaderRoute: typeof DispatchOpsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fuel-dashboard': {
       id: '/fuel-dashboard'
       path: '/fuel-dashboard'
@@ -243,11 +382,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/master-data': {
+      id: '/master-data'
+      path: '/master-data'
+      fullPath: '/master-data'
+      preLoaderRoute: typeof MasterDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/readiness-dashboard': {
+      id: '/readiness-dashboard'
+      path: '/readiness-dashboard'
+      fullPath: '/readiness-dashboard'
+      preLoaderRoute: typeof ReadinessDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recharge': {
       id: '/recharge'
       path: '/recharge'
       fullPath: '/recharge'
       preLoaderRoute: typeof RechargeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reconciliation': {
+      id: '/reconciliation'
+      path: '/reconciliation'
+      fullPath: '/reconciliation'
+      preLoaderRoute: typeof ReconciliationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/report': {
@@ -297,12 +457,20 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AllocationDashboardRoute: AllocationDashboardRoute,
+  AllocationOperationRoute: AllocationOperationRoute,
+  ChargingStatusRoute: ChargingStatusRoute,
   ChartsRoute: ChartsRoute,
   CloudDownloadRoute: CloudDownloadRoute,
   ComponentsRoute: ComponentsRoute,
+  DepotDashboardRoute: DepotDashboardRoute,
+  DispatchOpsRoute: DispatchOpsRoute,
   FuelDashboardRoute: FuelDashboardRoute,
   LoginRoute: LoginRoute,
+  MasterDataRoute: MasterDataRoute,
+  ReadinessDashboardRoute: ReadinessDashboardRoute,
   RechargeRoute: RechargeRoute,
+  ReconciliationRoute: ReconciliationRoute,
   ReportRoute: ReportRoute,
   SafetyDashboardRoute: SafetyDashboardRoute,
   SettingRoute: SettingRoute,

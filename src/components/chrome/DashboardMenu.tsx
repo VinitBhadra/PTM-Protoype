@@ -14,6 +14,9 @@ import {
   Sparkles,
   Search,
   X,
+  Bus,
+  ClipboardCheck,
+  Route,
 } from "lucide-react";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -61,6 +64,30 @@ const DASHBOARD_OPTIONS: DashboardOption[] = [
     iconColor: "text-rose-400",
     iconBg: "bg-rose-500/15 border-rose-500/30",
   },
+  {
+    id: "depot-control",
+    title: "Depot Control",
+    path: "/depot-dashboard",
+    icon: Bus,
+    iconColor: "text-amber-400",
+    iconBg: "bg-amber-500/15 border-amber-500/30",
+  },
+  {
+    id: "readiness",
+    title: "Readiness [Supervisor]",
+    path: "/readiness-dashboard",
+    icon: ClipboardCheck,
+    iconColor: "text-emerald-400",
+    iconBg: "bg-emerald-500/15 border-emerald-500/30",
+  },
+  {
+    id: "allocation-operation",
+    title: "Allocation Operation",
+    path: "/allocation-dashboard",
+    icon: Route,
+    iconColor: "text-blue-400",
+    iconBg: "bg-blue-500/15 border-blue-500/30",
+  },
 ];
 
 export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
@@ -76,7 +103,10 @@ export function DashboardMenu({ collapsed }: { collapsed?: boolean }) {
     location.pathname === "/" ||
     location.pathname.startsWith("/temperature-dashboard") ||
     location.pathname.startsWith("/fuel-dashboard") ||
-    location.pathname.startsWith("/safety-dashboard");
+    location.pathname.startsWith("/safety-dashboard") ||
+    location.pathname.startsWith("/depot-dashboard") ||
+    location.pathname.startsWith("/readiness-dashboard") ||
+    location.pathname.startsWith("/allocation-dashboard");
 
   // Click outside, ESC listeners, and trigger position update (open beside dashboard icon)
   useEffect(() => {

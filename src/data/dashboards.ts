@@ -12,6 +12,9 @@ import {
   LineChart,
   TrendingUp,
   Wrench,
+  Bus,
+  ClipboardCheck,
+  Route,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
@@ -176,6 +179,42 @@ export const DASHBOARD_CATEGORIES: DashboardCategoryNode[] = [
         to: "/temperature-dashboard",
         description: "In-range, warning, critical high & deep freeze triggers",
         icon: Gauge,
+      },
+    ],
+  },
+  {
+    category: "depot_control",
+    label: "Depot Control",
+    icon: Bus,
+    description:
+      "Electric-bus depot operations: control board, morning start, pilot buses, SOC, and readiness.",
+    items: [
+      {
+        id: "depot-control",
+        name: "Depot Control",
+        category: "depot_control",
+        categoryLabel: "Depot Control",
+        to: "/depot-dashboard",
+        description: "Operations Manager control board: pilot buses, SOC, readiness, and alerts",
+        icon: Bus,
+      },
+      {
+        id: "readiness",
+        name: "Readiness [Supervisor]",
+        category: "depot_control",
+        categoryLabel: "Depot Control",
+        to: "/readiness-dashboard",
+        description: "Duty Supervisor bus readiness inspection detail and dual sign-off checklist",
+        icon: ClipboardCheck,
+      },
+      {
+        id: "allocation-operation",
+        name: "Allocation Operation",
+        category: "depot_control",
+        categoryLabel: "Depot Control",
+        to: "/allocation-dashboard",
+        description: "Location-aware charging queue allocation, priority ranking, and A/B depot routing (UC-02)",
+        icon: Route,
       },
     ],
   },

@@ -44,6 +44,17 @@ export function TrackingPage() {
     "g-1", "g-2", "g-3", "g-4", "g-5",
   ]);
   const [activeTab, setActiveTab] = useState<string>("object");
+
+  // Sync tab with URL search query if provided (e.g. /tracking?tab=dispatch)
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get("tab");
+      if (tab === "dispatch" || tab === "dispatch_ops") {
+        setActiveTab("dispatch");
+      }
+    }
+  }, []);
   const [selectedGeofenceId, setSelectedGeofenceId] = useState<string | null>(null);
 
   // Follow Vehicles (Multi-Track) State (Follow up to 4 vehicles simultaneously)

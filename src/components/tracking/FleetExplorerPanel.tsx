@@ -68,6 +68,7 @@ import {
   Wrench,
   X,
   Zap,
+  Send,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
@@ -89,6 +90,7 @@ import {
 import { useTrackingViewMode } from "@/lib/useTrackingViewMode";
 import { TrackingTreeView } from "./TrackingTreeView";
 import { ShuttleTrackingPanel, type ShuttleTrip } from "./ShuttleTrackingPanel";
+import { DispatchOpsPanel } from "./dispatch/DispatchOpsPanel";
 
 export type TrackingTab =
   | "object"
@@ -100,7 +102,8 @@ export type TrackingTab =
   | "trailer"
   | "beacon"
   | "video_telematics"
-  | "shuttle";
+  | "shuttle"
+  | "dispatch";
 
 export function FleetExplorerPanel({
   vehicles,
@@ -1861,6 +1864,7 @@ export function FleetExplorerPanel({
               { id: "beacon", label: "Beacon", icon: Radio },
               { id: "video_telematics", label: "Video Telematics", icon: Video },
               { id: "shuttle", label: "Shuttle", icon: Bus },
+              { id: "dispatch", label: "Dispatch Ops", icon: Send },
             ].map((tab) => {
               const isActive = activeTab === tab.id;
               const IconComp = tab.icon;
@@ -6982,6 +6986,11 @@ export function FleetExplorerPanel({
         {/* Shuttle Tab View */}
         {activeTab === "shuttle" && (
           <ShuttleTrackingPanel query={query} selectedTrip={selectedShuttleTrip} onSelectTrip={setSelectedShuttleTrip} />
+        )}
+
+        {/* Dispatch Ops Tab View */}
+        {activeTab === "dispatch" && (
+          <DispatchOpsPanel query={query} />
         )}
 
         {/* Video Cameras Tab View */}

@@ -111,6 +111,13 @@ export const SETTING_CATEGORIES: SettingCategoryNode[] = [
     icon: Layers,
     items: [
       {
+        id: "master_data",
+        name: "Master Data",
+        category: "master",
+        categoryLabel: "Master",
+        description: "Charging locations, chargers, buses cross-reference, duties, reason codes, data upload, and audit trail",
+      },
+      {
         id: "reminder_rule",
         name: "Reminder Rule",
         category: "master",

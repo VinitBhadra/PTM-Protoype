@@ -60,6 +60,8 @@ import { ScheduleModal } from "@/components/report/ScheduleModal";
 import { ExportPopover } from "@/components/report/ExportPopover";
 import { TablePaginationBar } from "@/components/common/TablePaginationBar";
 import { MediaGalleryReport } from "@/components/report/MediaGalleryReport";
+import { ChargingStatusReport } from "@/components/report/bms/ChargingStatusReport";
+import { KmReconciliationReport } from "@/components/report/reconciliation/KmReconciliationReport";
 import { TemperatureSummaryReport } from "@/components/report/TemperatureSummaryReport";
 import {
   DropdownMenu,
@@ -268,7 +270,12 @@ export function ReportPage() {
         title: rep?.name || searchType,
         isFavorite: false,
       };
-      setTabs((prev) => [...prev, newTab]);
+      setTabs((prev) => {
+        if (prev.some((t) => t.reportId === searchType || t.id === newTab.id)) {
+          return prev;
+        }
+        return [...prev, newTab];
+      });
       setActiveTabId(newTab.id);
     }
   }, [searchType]);
@@ -952,9 +959,13 @@ export function ReportPage() {
         </div>
       )}
 
-      {/* 2. Main Content Area: Media Gallery vs Standard Activity Report */}
+      {/* 2. Main Content Area: Media Gallery vs Charging Status vs Reconciliation vs Standard Activity Report */}
       {currentReportId === "media-gallery" ? (
         <MediaGalleryReport />
+      ) : currentReportId === "charging-status" ? (
+        <ChargingStatusReport />
+      ) : currentReportId === "reconciliation" ? (
+        <KmReconciliationReport />
       ) : (
         <>
           {/* Standard Report Toolbar */}

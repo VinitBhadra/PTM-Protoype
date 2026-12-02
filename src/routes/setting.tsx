@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ObjectSettingPage } from "@/components/setting/ObjectSettingPage";
 import { AlertSettingPage } from "@/components/setting/AlertSettingPage";
 import { TireSettingPage } from "@/components/setting/TireSettingPage";
+import { DepotMasterDataPage } from "@/components/setting/master/DepotMasterDataPage";
 
 type SettingSearchParams = {
   category?: string;
@@ -53,6 +54,13 @@ function SettingRouteComponent() {
     search.category === "tire"
   ) {
     return <TireSettingPage />;
+  }
+  if (
+    search.tab === "master_data" ||
+    search.tab === "depot_master" ||
+    (search.category === "master" && (search.tab === "master_data" || search.tab === "depot_master"))
+  ) {
+    return <DepotMasterDataPage />;
   }
   return <ObjectSettingPage initialAction={search.action} initialTab={search.tab} />;
 }

@@ -56,9 +56,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const parsed = JSON.parse(saved);
         return parsed?.isAuthenticated === true;
       }
+      if (isLocalEnvironment()) {
+        return true;
+      }
       return false;
     } catch {
-      return false;
+      return isLocalEnvironment();
     }
   });
 
@@ -71,8 +74,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const parsed = JSON.parse(saved);
         if (parsed?.user) return parsed.user;
       }
+      if (isLocalEnvironment()) {
+        return {
+          id: AUTH_CREDENTIALS.id,
+          name: AUTH_CREDENTIALS.defaultName,
+          email: "design@uffizio.com",
+          role: AUTH_CREDENTIALS.defaultRole,
+        };
+      }
     } catch {}
-    return null;
+    return isLocalEnvironment()
+      ? {
+          id: AUTH_CREDENTIALS.id,
+          name: AUTH_CREDENTIALS.defaultName,
+          email: "design@uffizio.com",
+          role: AUTH_CREDENTIALS.defaultRole,
+        }
+      : null;
   });
 
   const [isLoading, setIsLoading] = useState(false);
