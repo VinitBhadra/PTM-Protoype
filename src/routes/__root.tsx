@@ -213,7 +213,7 @@ function AppLayout() {
             "flex min-h-0 min-w-0 flex-1 overflow-hidden relative rounded-tl-xl",
             isZioStandaloneRoute
               ? "bg-white dark:bg-slate-950"
-              : "bg-[#F1F5F9] dark:bg-slate-950"
+              : "bg-[#F0F0F0] dark:bg-slate-950"
           )}
         >
           {/* Main Workspace Screen: smoothly resizes when Sidebar mode is open */}

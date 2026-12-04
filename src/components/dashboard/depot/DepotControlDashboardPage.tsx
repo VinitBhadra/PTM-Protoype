@@ -3,12 +3,10 @@ import {
   INITIAL_PILOT_BUSES,
   DEPOT_ALERTS,
   type PilotBus,
-  type PilotBusStatus,
   type DepotAlert,
 } from "@/data/depotDashboardData";
 import { DepotControlHeader } from "./DepotControlHeader";
-import { DepotKpiChips } from "./DepotKpiChips";
-import { DepotBusCard } from "./DepotBusCard";
+import { DepotKanbanBoard } from "./DepotKanbanBoard";
 import { DepotBusTable } from "./DepotBusTable";
 import { DepotAlertsPanel } from "./DepotAlertsPanel";
 import { BusReadinessSheet } from "./BusReadinessSheet";
@@ -18,20 +16,14 @@ import {
   type DepotFilterState,
 } from "./DepotFilterDrawer";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 
 export function DepotControlDashboardPage() {
   const [buses, setBuses] = useState<PilotBus[]>(INITIAL_PILOT_BUSES);
-  const [alerts, setAlerts] = useState<DepotAlert[]>(DEPOT_ALERTS);
-  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+  const [alerts] = useState<DepotAlert[]>(DEPOT_ALERTS);
+  const [viewMode, setViewMode] = useState<"kanban" | "table">("kanban");
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [alertsPanelOpen, setAlertsPanelOpen] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-
-  // Status Chip quick filter
-  const [selectedKpiStatus, setSelectedKpiStatus] = useState<
-    PilotBusStatus | "all"
-  >("all");
 
   // Detailed filters
   const [filters, setFilters] = useState<DepotFilterState>(
@@ -49,25 +41,6 @@ export function DepotControlDashboardPage() {
     return Array.from(set).sort();
   }, []);
 
-  // KPI chip counts
-  const kpiCounts = useMemo(() => {
-    const counts: Record<PilotBusStatus, number> = {
-      Ready: 0,
-      Charging: 0,
-      Allocated: 0,
-      Dispatched: 0,
-      Hold: 0,
-      "Not Ready": 0,
-      Returned: 0,
-    };
-    buses.forEach((b) => {
-      if (counts[b.status] !== undefined) {
-        counts[b.status]++;
-      }
-    });
-    return counts;
-  }, [buses]);
-
   // Active filter count
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -81,22 +54,17 @@ export function DepotControlDashboardPage() {
   // Filtered buses
   const filteredBuses = useMemo(() => {
     return buses.filter((bus) => {
-      // 1. KPI Chip filter
-      if (selectedKpiStatus !== "all" && bus.status !== selectedKpiStatus) {
-        return false;
-      }
-
-      // 2. Status filter drawer
+      // 1. Status filter drawer
       if (filters.status.length > 0 && !filters.status.includes(bus.status)) {
         return false;
       }
 
-      // 3. Route filter
+      // 2. Route filter
       if (filters.route.length > 0 && !filters.route.includes(bus.route)) {
         return false;
       }
 
-      // 4. Charger location filter
+      // 3. Charger location filter
       if (
         filters.chargerLocation.length > 0 &&
         (!bus.chargerLocation ||
@@ -105,7 +73,7 @@ export function DepotControlDashboardPage() {
         return false;
       }
 
-      // 5. Search query
+      // 4. Search query
       if (filters.searchQuery.trim()) {
         const query = filters.searchQuery.toLowerCase();
         const matchesReg = bus.registration.toLowerCase().includes(query);
@@ -119,7 +87,7 @@ export function DepotControlDashboardPage() {
 
       return true;
     });
-  }, [buses, selectedKpiStatus, filters]);
+  }, [buses, filters]);
 
   // Handle telemetry refresh
   const handleRefresh = () => {
@@ -150,7 +118,8 @@ export function DepotControlDashboardPage() {
   };
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#F8FAFC] dark:bg-slate-950 font-sans">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#F0F0F0] dark:bg-slate-950 p-[10px] font-sans">
+      <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC] dark:bg-slate-900 rounded-xl border border-[#DFE3EB]/80 dark:border-slate-800 shadow-2xs">
       {/* 1. Standard Trakzee Dashboard Header */}
       <DepotControlHeader
         onOpenFilter={() => setFilterDrawerOpen(true)}
@@ -160,54 +129,38 @@ export function DepotControlDashboardPage() {
         isRefreshing={isRefreshing}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
-        totalBuses={buses.length}
       />
 
-      {/* 2. Top Row KPI Chips */}
-      <DepotKpiChips
-        total={buses.length}
-        counts={kpiCounts}
-        selectedStatus={selectedKpiStatus}
-        onSelectStatus={setSelectedKpiStatus}
-      />
-
-      {/* 3. Main Body Container with Right Alerts Panel */}
+      {/* 2. Main Body Container with Right Alerts Panel (Kanban starts directly below header) */}
       <div className="flex flex-1 min-h-0 overflow-hidden relative">
-        {/* Left / Center Content: Card Grid or Table */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-5">
+        {/* Left / Center Content: Kanban Board or Table */}
+        <main className="flex-1 min-w-0 overflow-x-auto overflow-y-auto p-3 sm:p-4">
           {/* Active filter summary bar if any */}
-          {(selectedKpiStatus !== "all" || activeFilterCount > 0) && (
-            <div className="mb-4 flex items-center justify-between p-2 px-3 rounded-lg bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/40 text-xs">
+          {activeFilterCount > 0 && (
+            <div className="mb-3 flex items-center justify-between p-2 px-3 rounded-lg bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/40 text-xs">
               <span className="text-slate-700 dark:text-slate-300">
                 Showing <strong className="text-[#0089FF]">{filteredBuses.length}</strong> of{" "}
                 <strong>{buses.length}</strong> pilot buses
-                {selectedKpiStatus !== "all" && ` with status "${selectedKpiStatus}"`}
               </span>
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedKpiStatus("all");
                   setFilters(DEFAULT_DEPOT_FILTERS);
                 }}
-                className="text-[11px] font-bold text-[#0089FF] hover:underline"
+                className="text-[11px] font-bold text-[#0089FF] hover:underline cursor-pointer"
               >
                 Clear Filters
               </button>
             </div>
           )}
 
-          {/* Cards or Table */}
-          {viewMode === "grid" ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-              {filteredBuses.map((bus) => (
-                <DepotBusCard
-                  key={bus.id}
-                  bus={bus}
-                  onClick={(b) => setSelectedBus(b)}
-                  isHighlighted={highlightedBusId === bus.id}
-                />
-              ))}
-            </div>
+          {/* Kanban Board or Table */}
+          {viewMode === "kanban" ? (
+            <DepotKanbanBoard
+              buses={filteredBuses}
+              onSelectBus={(b) => setSelectedBus(b)}
+              highlightedBusId={highlightedBusId}
+            />
           ) : (
             <DepotBusTable
               buses={filteredBuses}
@@ -224,6 +177,7 @@ export function DepotControlDashboardPage() {
           isOpen={alertsPanelOpen}
           onToggle={() => setAlertsPanelOpen(!alertsPanelOpen)}
         />
+      </div>
       </div>
 
       {/* 4. Bus Readiness Detail Sheet */}

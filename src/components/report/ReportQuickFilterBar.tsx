@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Calendar as CalendarIcon,
   Car,
@@ -23,7 +23,10 @@ import {
   getVehiclesForBranches,
   BRANCH_VEHICLES_MAP,
 } from "@/data/reports";
-import { type ReportFilters } from "@/components/report/ReportConfigPanel";
+import {
+  type ReportFilterDataSource,
+  type ReportFilters,
+} from "@/components/report/ReportConfigPanel";
 import { cn } from "@/lib/utils";
 
 const PRESET_OPTIONS = [
@@ -354,11 +357,15 @@ export function ReportQuickFilterBar({
   onChange,
   onOpenFilterDrawer,
   className,
+  dataSource,
+  showDateRange = true,
 }: {
   filters: ReportFilters;
   onChange: (patch: Partial<ReportFilters>) => void;
   onOpenFilterDrawer: () => void;
   className?: string;
+  dataSource?: ReportFilterDataSource;
+  showDateRange?: boolean;
 }) {
   // Popover open states
   const [dateOpen, setDateOpen] = useState(false);
@@ -661,12 +668,62 @@ export function ReportQuickFilterBar({
     );
   };
 
+  const branchVehiclesMap = useMemo(
+    () => dataSource?.branchVehiclesMap || BRANCH_VEHICLES_MAP,
+    [dataSource],
+  );
+
+  const resolveBranchesForCompanies = useCallback(
+    (comps: string[]): string[] => {
+      if (!dataSource) return getBranchesForCompanies(comps);
+      const map = dataSource.companyBranchesMap;
+      if (!comps || comps.length === 0 || comps.includes("All")) {
+        const all = new Set<string>();
+        Object.values(map).forEach((bList) =>
+          bList.forEach((b) => all.add(b)),
+        );
+        return Array.from(all);
+      }
+      const set = new Set<string>();
+      for (const c of comps) {
+        (map[c] || []).forEach((b) => set.add(b));
+      }
+      return Array.from(set);
+    },
+    [dataSource],
+  );
+
+  const resolveVehiclesForBranches = useCallback(
+    (brs: string[]) => {
+      if (!dataSource) return getVehiclesForBranches(brs);
+      const target =
+        !brs || brs.length === 0 || brs.includes("All")
+          ? Object.keys(branchVehiclesMap)
+          : brs;
+      const out: {
+        id: string;
+        name: string;
+        imei: string;
+        driver?: string;
+        branch: string;
+      }[] = [];
+      for (const b of target) {
+        for (const v of branchVehiclesMap[b] || []) {
+          out.push({ ...v, branch: b });
+        }
+      }
+      return out;
+    },
+    [dataSource, branchVehiclesMap],
+  );
+
   // -------------------------------------------------------------
   // 1. Master List of Companies
   // -------------------------------------------------------------
   const allCompanies = useMemo(() => {
+    if (dataSource) return dataSource.companies.filter((c) => c !== "All");
     return COMPANIES.filter((c) => c !== "All");
-  }, []);
+  }, [dataSource]);
 
   // Multi-Company Selection Draft State (Defaults to all companies if none selected)
   const [draftCompanies, setDraftCompanies] = useState<string[]>([]);
@@ -712,8 +769,8 @@ export function ReportQuickFilterBar({
       filters.companies.length > 0 &&
       !filters.companies.includes("All");
     const currentCompanies = isFiltered ? filters.companies! : allCompanies;
-    return getBranchesForCompanies(currentCompanies);
-  }, [filters.companies, allCompanies]);
+    return resolveBranchesForCompanies(currentCompanies);
+  }, [filters.companies, allCompanies, resolveBranchesForCompanies]);
 
   const [draftBranches, setDraftBranches] = useState<string[]>([]);
   useEffect(() => {
@@ -764,8 +821,8 @@ export function ReportQuickFilterBar({
   }, [filters.branches, availableBranches]);
 
   const availableVehicles = useMemo(() => {
-    return getVehiclesForBranches(activeSelectedBranches);
-  }, [activeSelectedBranches]);
+    return resolveVehiclesForBranches(activeSelectedBranches);
+  }, [activeSelectedBranches, resolveVehiclesForBranches]);
 
   const availableVehicleIds = useMemo(() => {
     return availableVehicles.map((v) => v.id);
@@ -813,7 +870,7 @@ export function ReportQuickFilterBar({
   };
 
   const toggleDraftBranchVehicles = (branchName: string) => {
-    const branchVehicleIds = (BRANCH_VEHICLES_MAP[branchName] || []).map(
+    const branchVehicleIds = (branchVehiclesMap[branchName] || []).map(
       (v) => v.id,
     );
     const allBranchIn = branchVehicleIds.every((id) =>
@@ -859,7 +916,7 @@ export function ReportQuickFilterBar({
     >();
 
     for (const branch of activeSelectedBranches) {
-      const vList = BRANCH_VEHICLES_MAP[branch] || [];
+      const vList = branchVehiclesMap[branch] || [];
       const matched = vList.filter(
         (v) =>
           !q ||
@@ -873,7 +930,7 @@ export function ReportQuickFilterBar({
       }
     }
     return Array.from(map.entries());
-  }, [activeSelectedBranches, vehicleSearch]);
+  }, [activeSelectedBranches, vehicleSearch, branchVehiclesMap]);
 
   // -------------------------------------------------------------
   // Dropdown Labels (Displays "All" when all or none are explicitly filtered)
@@ -928,7 +985,7 @@ export function ReportQuickFilterBar({
       draftCompanies.length === allCompanies.length;
     const appliedCompanies = isAll ? [] : draftCompanies;
 
-    const newAvailBranches = getBranchesForCompanies(
+    const newAvailBranches = resolveBranchesForCompanies(
       isAll ? allCompanies : draftCompanies,
     );
     const validBranches = (filters.branches || []).filter((b) =>
@@ -939,7 +996,7 @@ export function ReportQuickFilterBar({
         ? validBranches
         : [];
 
-    const newAvailVehicles = getVehiclesForBranches(
+    const newAvailVehicles = resolveVehiclesForBranches(
       nextBranches.length > 0 ? nextBranches : newAvailBranches,
     );
     const newAvailVehicleIds = newAvailVehicles.map((v) => v.id);
@@ -966,7 +1023,7 @@ export function ReportQuickFilterBar({
       draftBranches.length === availableBranches.length;
     const appliedBranches = isAll ? [] : draftBranches;
 
-    const newAvailVehicles = getVehiclesForBranches(
+    const newAvailVehicles = resolveVehiclesForBranches(
       isAll ? availableBranches : draftBranches,
     );
     const newAvailVehicleIds = newAvailVehicles.map((v) => v.id);
@@ -1035,7 +1092,9 @@ export function ReportQuickFilterBar({
       )}
     >
       {/* 1. Date Range Dropdown Popover */}
-      <Popover open={dateOpen} onOpenChange={setDateOpen}>
+      {showDateRange && (
+        <>
+          <Popover open={dateOpen} onOpenChange={setDateOpen}>
         <PopoverTrigger asChild>
           <button
             type="button"
@@ -1214,6 +1273,8 @@ export function ReportQuickFilterBar({
 
       {/* Divider */}
       <div className="h-3.5 w-px bg-slate-200 dark:bg-slate-700 shrink-0 mx-0.5" />
+        </>
+      )}
 
       {/* 2. Company Quick Filter */}
       <Popover open={companyOpen} onOpenChange={setCompanyOpen}>

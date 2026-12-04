@@ -42,6 +42,12 @@ import {
   FileCode,
 } from "lucide-react";
 
+export type SettingSubItem = {
+  id: string;
+  name: string;
+  description?: string;
+};
+
 export type SettingTreeItem = {
   id: string;
   name: string;
@@ -50,6 +56,7 @@ export type SettingTreeItem = {
   description: string;
   badge?: string;
   route?: string;
+  subItems?: SettingSubItem[];
 };
 
 export type SettingCategoryNode = {
@@ -115,7 +122,34 @@ export const SETTING_CATEGORIES: SettingCategoryNode[] = [
         name: "Master Data",
         category: "master",
         categoryLabel: "Master",
-        description: "Charging locations, chargers, buses cross-reference, duties, reason codes, data upload, and audit trail",
+        description: "Charging locations, chargers, buses cross-reference, duties, and reason codes",
+        subItems: [
+          {
+            id: "locations",
+            name: "Charging Locations",
+            description: "Gate 1 & Gate 2 depot charging hubs",
+          },
+          {
+            id: "chargers",
+            name: "Chargers & Connectors",
+            description: "180 kW CCS2 bays, guns & OCPP telemetry status",
+          },
+          {
+            id: "buses",
+            name: "Buses (Cross-Reference)",
+            description: "Fleet GPS devices, BMS controllers & IC card registry",
+          },
+          {
+            id: "duties",
+            name: "Duties",
+            description: "Operating routes, shifts & minimum SOC rules",
+          },
+          {
+            id: "reasons",
+            name: "Reason Codes",
+            description: "Hold, fault & billing settlement reason codes",
+          },
+        ],
       },
       {
         id: "reminder_rule",

@@ -27,7 +27,7 @@ export function WhyRecommendationPopover({ bus }: WhyRecommendationPopoverProps)
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-[#0089FF] hover:text-[#0070D2] bg-blue-50/70 hover:bg-blue-100/70 dark:bg-blue-950/40 dark:hover:bg-blue-900/50 dark:text-blue-300 rounded-md border border-blue-200/80 dark:border-blue-900 transition-colors shadow-2xs"
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0089FF] hover:text-[#0070D2] bg-blue-50/70 hover:bg-blue-100/70 dark:bg-blue-950/40 dark:hover:bg-blue-900/50 dark:text-blue-300 rounded-md border border-blue-200/80 dark:border-blue-900 transition-colors shadow-2xs cursor-pointer"
           title="Inspect allocation algorithm factors"
         >
           <HelpCircle className="h-3.5 w-3.5 text-[#0089FF]" />
@@ -35,9 +35,10 @@ export function WhyRecommendationPopover({ bus }: WhyRecommendationPopoverProps)
         </button>
       </PopoverTrigger>
       <PopoverContent
-        align="start"
-        side="bottom"
-        className="w-84 sm:w-96 p-4 font-sans text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-xl"
+        align="end"
+        side="left"
+        sideOffset={12}
+        className="w-84 sm:w-96 p-4 font-sans text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-xl z-50"
       >
         <div className="space-y-3">
           {/* Header */}

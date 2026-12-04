@@ -3,10 +3,13 @@ import { ObjectSettingPage } from "@/components/setting/ObjectSettingPage";
 import { AlertSettingPage } from "@/components/setting/AlertSettingPage";
 import { TireSettingPage } from "@/components/setting/TireSettingPage";
 import { DepotMasterDataPage } from "@/components/setting/master/DepotMasterDataPage";
+import type { MasterTabId } from "@/components/setting/master/masterReportConfig";
 
 type SettingSearchParams = {
   category?: string;
   tab?: string;
+  section?: string;
+  action?: string;
 };
 
 export const Route = createFileRoute("/setting")({
@@ -17,6 +20,10 @@ export const Route = createFileRoute("/setting")({
           ? search["category"]
           : undefined,
       tab: typeof search["tab"] === "string" ? search["tab"] : undefined,
+      section:
+        typeof search["section"] === "string" ? search["section"] : undefined,
+      action:
+        typeof search["action"] === "string" ? search["action"] : undefined,
     };
   },
   head: () => ({
@@ -60,7 +67,7 @@ function SettingRouteComponent() {
     search.tab === "depot_master" ||
     (search.category === "master" && (search.tab === "master_data" || search.tab === "depot_master"))
   ) {
-    return <DepotMasterDataPage />;
+    return <DepotMasterDataPage initialTab={search.section as MasterTabId | undefined} />;
   }
   return <ObjectSettingPage initialAction={search.action} initialTab={search.tab} />;
 }

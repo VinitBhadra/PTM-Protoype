@@ -59,7 +59,8 @@ export function ChargingStatusReport() {
   };
 
   return (
-    <div className="flex flex-col h-full space-y-4 font-sans select-none p-4 sm:p-5">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#F0F0F0] dark:bg-slate-950 p-[10px] font-sans select-none">
+      <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-white dark:bg-slate-900 rounded-xl border border-[#DFE3EB]/80 dark:border-slate-800 shadow-2xs p-4 sm:p-5 space-y-4">
       {/* 1. Header Toolbar with Title, KPI Chips, and View Mode Toggle */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
@@ -223,6 +224,7 @@ export function ChargingStatusReport() {
           onSelectGun={handleSelectGun}
         />
       )}
+      </div>
 
       {/* 4. Session Detail Modal (Opens when clicking any gun tile or table row) */}
       <ChargingSessionModal

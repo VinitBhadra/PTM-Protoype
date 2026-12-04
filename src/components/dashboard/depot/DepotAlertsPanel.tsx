@@ -108,7 +108,7 @@ export function DepotAlertsPanel({
                   ) : (
                     <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
                   )}
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate">
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-snug">
                     {alert.title}
                   </h3>
                 </div>

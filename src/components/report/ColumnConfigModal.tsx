@@ -587,6 +587,7 @@ interface ColumnConfigModalProps {
   hidePreferenceTab?: boolean;
   hideTabs?: boolean;
   defaultColumns?: ColumnConfigItem[];
+  defaultDetailColumns?: ColumnConfigItem[];
   title?: string;
   tabLabel?: string;
 }
@@ -600,6 +601,7 @@ export function ColumnConfigModal({
   hidePreferenceTab = false,
   hideTabs = false,
   defaultColumns,
+  defaultDetailColumns,
   title = "Column Setting",
   tabLabel,
 }: ColumnConfigModalProps) {
@@ -616,7 +618,7 @@ export function ColumnConfigModal({
 
   const [detailColumns, setDetailColumns] = useState<ColumnConfigItem[]>(() =>
     normalizeColumnList(
-      settings.detailColumns || DEFAULT_DETAIL_COLUMNS,
+      settings.detailColumns || defaultDetailColumns || DEFAULT_DETAIL_COLUMNS,
       settings.detailFrozenColumnsCount ?? 1,
     ),
   );
@@ -648,7 +650,7 @@ export function ColumnConfigModal({
       );
       setDetailColumns(
         normalizeColumnList(
-          settings.detailColumns || DEFAULT_DETAIL_COLUMNS,
+          settings.detailColumns || defaultDetailColumns || DEFAULT_DETAIL_COLUMNS,
           settings.detailFrozenColumnsCount ?? 1,
         ),
       );
@@ -662,7 +664,7 @@ export function ColumnConfigModal({
       setAnimatingId(null);
       prevRects.current.clear();
     }
-  }, [open, settings, defaultColumns]);
+  }, [open, settings, defaultColumns, defaultDetailColumns]);
 
   const currentColumns =
     activeTab === "summary" ? summaryColumns : detailColumns;
@@ -881,8 +883,10 @@ export function ColumnConfigModal({
     );
     setDetailColumns(
       normalizeColumnList(
-        DEFAULT_DETAIL_COLUMNS,
-        DEFAULT_COLUMN_SETTINGS.detailFrozenColumnsCount ?? 1,
+        defaultDetailColumns || DEFAULT_DETAIL_COLUMNS,
+        defaultDetailColumns
+          ? (defaultDetailColumns.filter((c) => c.pinned).length || 1)
+          : (DEFAULT_COLUMN_SETTINGS.detailFrozenColumnsCount ?? 1),
       ),
     );
     setDetailDownloadMode("multiple");

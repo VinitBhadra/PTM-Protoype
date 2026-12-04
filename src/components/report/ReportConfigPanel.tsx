@@ -95,6 +95,25 @@ export interface SavedFilterPreset {
   filters: Partial<ReportFilters>;
 }
 
+export interface ReportFilterVehicleItem {
+  id: string;
+  name: string;
+  imei: string;
+  driver?: string;
+}
+
+export interface ReportFilterDataSource {
+  companies: string[];
+  companyBranchesMap: Record<string, string[]>;
+  branchVehiclesMap: Record<string, ReportFilterVehicleItem[]>;
+  groups?: string[];
+  types?: string[];
+  brands?: string[];
+  models?: string[];
+  savedPresets?: SavedFilterPreset[];
+  storageKey?: string;
+}
+
 export const DEFAULT_SAVED_PRESETS: SavedFilterPreset[] = [
   {
     id: "preset-hp-fleet",
@@ -486,6 +505,7 @@ export function ReportConfigPanel({
   objectOptions,
   onApply,
   onExport,
+  dataSource,
 }: {
   open: boolean;
   onClose: () => void;
@@ -494,6 +514,7 @@ export function ReportConfigPanel({
   objectOptions: { id: string; label: string; imei: string; branch: string }[];
   onApply: () => void;
   onExport?: (format: ExportFormat, scope: ExportScope) => void;
+  dataSource?: ReportFilterDataSource;
 }) {
   const { isCollapsed } = useSidebarState();
   const selectedCompanies = filters.companies || [];
@@ -502,6 +523,10 @@ export function ReportConfigPanel({
   const selectedTypes = filters.types || [];
   const selectedVehicleIds = filters.objects || [];
 
+  const presetStorageKey =
+    dataSource?.storageKey || "trakzee_report_saved_filters";
+  const initialPresets = dataSource?.savedPresets || DEFAULT_SAVED_PRESETS;
+
   // Filter Overlay Popover State
   const [filterOverlayOpen, setFilterOverlayOpen] = useState(false);
 
@@ -509,7 +534,7 @@ export function ReportConfigPanel({
   const [savedFilters, setSavedFilters] = useState<SavedFilterPreset[]>(() => {
     if (typeof window !== "undefined") {
       try {
-        const stored = localStorage.getItem("trakzee_report_saved_filters");
+        const stored = localStorage.getItem(presetStorageKey);
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed) && parsed.length > 0) {
@@ -520,7 +545,7 @@ export function ReportConfigPanel({
         console.error("Failed to read saved filters from localStorage", e);
       }
     }
-    return DEFAULT_SAVED_PRESETS;
+    return initialPresets;
   });
 
   const [selectedSavedFilterId, setSelectedSavedFilterId] = useState<string | null>(null);
@@ -531,11 +556,11 @@ export function ReportConfigPanel({
   // Sync savedFilters to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem("trakzee_report_saved_filters", JSON.stringify(savedFilters));
+      localStorage.setItem(presetStorageKey, JSON.stringify(savedFilters));
     } catch (e) {
       console.error("Failed to write saved filters to localStorage", e);
     }
-  }, [savedFilters]);
+  }, [savedFilters, presetStorageKey]);
 
   const selectedSavedFilter = useMemo(() => {
     return savedFilters.find((f) => f.id === selectedSavedFilterId) || null;
@@ -603,22 +628,63 @@ export function ReportConfigPanel({
     toast.success(`Deleted preset: "${name}"`);
   };
 
+  const resolveBranchesForCompanies = useCallback(
+    (comps: string[]): string[] => {
+      if (!dataSource) return getBranchesForCompanies(comps);
+      const map = dataSource.companyBranchesMap;
+      if (!comps || comps.length === 0 || comps.includes("All")) {
+        const all = new Set<string>();
+        Object.values(map).forEach((bList) =>
+          bList.forEach((b) => all.add(b)),
+        );
+        return Array.from(all);
+      }
+      const set = new Set<string>();
+      for (const c of comps) {
+        (map[c] || []).forEach((b) => set.add(b));
+      }
+      return Array.from(set);
+    },
+    [dataSource],
+  );
+
+  const resolveVehiclesForBranches = useCallback(
+    (brs: string[]) => {
+      if (!dataSource) return getVehiclesForBranches(brs);
+      const map = dataSource.branchVehiclesMap;
+      const target =
+        !brs || brs.length === 0 || brs.includes("All")
+          ? Object.keys(map)
+          : brs;
+      const out: (ReportFilterVehicleItem & { branch: string })[] = [];
+      for (const b of target) {
+        for (const v of map[b] || []) {
+          out.push({ ...v, branch: b });
+        }
+      }
+      return out;
+    },
+    [dataSource],
+  );
+
   // 1. Company Options
   const companyOptions = useMemo(() => {
+    if (dataSource) return dataSource.companies.filter((c) => c !== "All");
     return COMPANIES.filter((c) => c !== "All");
-  }, []);
+  }, [dataSource]);
 
   // 2. Available Branches dynamically filtered by selected companies
   const availableBranches = useMemo(() => {
-    return getBranchesForCompanies(selectedCompanies);
-  }, [selectedCompanies]);
+    return resolveBranchesForCompanies(selectedCompanies);
+  }, [resolveBranchesForCompanies, selectedCompanies]);
 
   const branchOptions = availableBranches;
 
   // 3. Group Options dynamically filtered by selected branches
   const availableGroups = useMemo(() => {
+    if (dataSource?.groups) return dataSource.groups;
     return getGroupsForBranches(selectedBranches);
-  }, [selectedBranches]);
+  }, [dataSource, selectedBranches]);
 
   const groupOptions = useMemo(() => {
     return availableGroups.length > 0
@@ -628,24 +694,27 @@ export function ReportConfigPanel({
 
   // 4. Type Options
   const typeOptions = useMemo(() => {
+    if (dataSource?.types) return dataSource.types;
     return VEHICLE_TYPES.filter((t) => t !== "All");
-  }, []);
+  }, [dataSource]);
 
   // 5. Brand Options
   const brandOptions = useMemo(() => {
+    if (dataSource?.brands) return dataSource.brands;
     return [
       "Ashok Leyland",
       ...VEHICLE_BRANDS.filter((b) => b !== "All" && b !== "Ashok Leyland"),
     ];
-  }, []);
+  }, [dataSource]);
 
   // 6. Model Options
   const modelOptions = useMemo(() => {
+    if (dataSource?.models) return dataSource.models;
     return [
       "10 Wheel",
       ...VEHICLE_MODELS.filter((m) => m !== "All" && m !== "10 Wheel"),
     ];
-  }, []);
+  }, [dataSource]);
 
   // 7. Active Branches taking selection and available branches into account
   const activeBranches = useMemo(() => {
@@ -662,8 +731,8 @@ export function ReportConfigPanel({
 
   // 8. Dynamically filter vehicles based on active branches
   const allFilteredVehicles = useMemo(() => {
-    return getVehiclesForBranches(activeBranches);
-  }, [activeBranches]);
+    return resolveVehiclesForBranches(activeBranches);
+  }, [resolveVehiclesForBranches, activeBranches]);
 
   const allFilteredVehicleIds = useMemo(() => {
     return allFilteredVehicles.map((v) => v.id);
@@ -681,11 +750,11 @@ export function ReportConfigPanel({
 
   // Cascading Company and Branch change handlers
   const handleCompanyChange = (companies: string[]) => {
-    const newAvailBranches = getBranchesForCompanies(companies);
+    const newAvailBranches = resolveBranchesForCompanies(companies);
     const nextBranches = (filters.branches || []).filter((b) =>
       newAvailBranches.includes(b),
     );
-    const newAvailVehicles = getVehiclesForBranches(
+    const newAvailVehicles = resolveVehiclesForBranches(
       nextBranches.length > 0 ? nextBranches : newAvailBranches,
     );
     const newAvailVehicleIds = newAvailVehicles.map((v) => v.id);
@@ -700,7 +769,7 @@ export function ReportConfigPanel({
   };
 
   const handleBranchChange = (branches: string[]) => {
-    const newAvailVehicles = getVehiclesForBranches(
+    const newAvailVehicles = resolveVehiclesForBranches(
       branches.length > 0 ? branches : availableBranches,
     );
     const newAvailVehicleIds = newAvailVehicles.map((v) => v.id);
@@ -757,6 +826,7 @@ export function ReportConfigPanel({
 
   // Branch Accordion Open/Collapsed State
   const [openBranchGroups, setOpenBranchGroups] = useState<string[]>(() => [
+    ...(dataSource ? Object.keys(dataSource.branchVehiclesMap) : []),
     "Indonesia",
     "Thailand",
     "Valsad",
@@ -1067,7 +1137,11 @@ export function ReportConfigPanel({
                     <button
                       type="button"
                       onClick={() => {
-                        const allVehicles = getVehiclesForBranches(BRANCHES);
+                        const allVehicles = resolveVehiclesForBranches(
+                          dataSource
+                            ? Object.keys(dataSource.branchVehiclesMap)
+                            : BRANCHES,
+                        );
                         const allIds = allVehicles.map((v) => v.id);
                         const nextObjects = (filters.objects || []).filter((id) =>
                           allIds.includes(id),

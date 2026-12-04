@@ -5,7 +5,8 @@ import { Link } from "@tanstack/react-router";
 
 export function DispatchOpsPage() {
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#F8FAFC] dark:bg-slate-950 font-sans">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#F0F0F0] dark:bg-slate-950 p-[10px] font-sans">
+      <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC] dark:bg-slate-900 rounded-xl border border-[#DFE3EB]/80 dark:border-slate-800 shadow-2xs">
       {/* 48px Header matching Trakzee Theme */}
       <header className="flex h-[48px] min-h-[48px] items-center justify-between border-b border-[#DFE3EB]/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-5 shrink-0 select-none shadow-2xs z-10">
         <div className="flex items-center gap-3">
@@ -33,6 +34,7 @@ export function DispatchOpsPage() {
       <main className="flex-1 overflow-y-auto">
         <DispatchOpsPanel isStandalone={true} />
       </main>
+      </div>
     </div>
   );
 }

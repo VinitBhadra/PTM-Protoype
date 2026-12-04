@@ -1,5 +1,5 @@
 import React from "react";
-import { RefreshCw, LayoutGrid, List, SlidersHorizontal, Bus } from "lucide-react";
+import { RefreshCw, Columns3, List, SlidersHorizontal, Bus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface DepotControlHeaderProps {
@@ -8,9 +8,8 @@ interface DepotControlHeaderProps {
   activeFilterCount: number;
   onRefresh: () => void;
   isRefreshing: boolean;
-  viewMode: "grid" | "table";
-  onViewModeChange: (mode: "grid" | "table") => void;
-  totalBuses: number;
+  viewMode: "kanban" | "table";
+  onViewModeChange: (mode: "kanban" | "table") => void;
 }
 
 export function DepotControlHeader({
@@ -21,7 +20,6 @@ export function DepotControlHeader({
   isRefreshing,
   viewMode,
   onViewModeChange,
-  totalBuses,
 }: DepotControlHeaderProps) {
   return (
     <header className="flex h-[48px] min-h-[48px] items-center justify-between border-b border-[#DFE3EB]/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-5 shrink-0 select-none shadow-2xs z-10">
@@ -57,25 +55,27 @@ export function DepotControlHeader({
           />
         </button>
 
-        {/* View Mode Switcher (Grid vs Table) */}
+        {/* View Mode Switcher (Kanban vs Table) */}
         <div className="flex items-center rounded-lg border border-[#DFE3EB] dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 h-8 shadow-2xs">
           <button
             type="button"
-            onClick={() => onViewModeChange("grid")}
-            title="Card Grid View"
+            onClick={() => onViewModeChange("kanban")}
+            title="Kanban View"
+            aria-label="Kanban view"
             className={cn(
               "h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer",
-              viewMode === "grid"
+              viewMode === "kanban"
                 ? "bg-slate-100 dark:bg-slate-700 text-[#0089FF] shadow-2xs font-semibold"
                 : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
             )}
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
+            <Columns3 className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={() => onViewModeChange("table")}
-            title="Table View"
+            title="List View"
+            aria-label="List view"
             className={cn(
               "h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer",
               viewMode === "table"

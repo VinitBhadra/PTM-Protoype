@@ -38,6 +38,7 @@ import {
   ALL_SETTINGS,
   SETTING_CATEGORY_GROUPS,
   type SettingCategoryNode,
+  type SettingSubItem,
   type SettingTreeItem,
 } from "@/data/settings";
 import { cn } from "@/lib/utils";
@@ -68,6 +69,7 @@ const CATEGORY_ICONS: Record<string, ComponentType<{ className?: string }>> = {
 export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
   const [open, setOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>("general");
+  const [activeSubParentId, setActiveSubParentId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -77,10 +79,17 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
   const search = useSearch({ strict: false }) as {
     category?: string;
     tab?: string;
+    section?: string;
   };
 
-  const isSettingsRoute = location.pathname.startsWith("/setting");
-  const currentTab = search?.tab || "vehicle";
+  const isMasterDataPath = location.pathname.startsWith("/master-data");
+  const isSettingsRoute =
+    location.pathname.startsWith("/setting") || isMasterDataPath;
+  const currentTab = isMasterDataPath
+    ? "master_data"
+    : search?.tab || "vehicle";
+  const currentSection =
+    currentTab === "master_data" ? search?.section || "locations" : undefined;
   const { sideMenuViewMode, setSideMenuViewMode } = useSideMenuViewMode();
 
   const fullViewCategories = useMemo<FullViewCategory[]>(() => {
@@ -88,33 +97,51 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
     return SETTING_CATEGORIES.map((cat) => {
       const Icon = CATEGORY_ICONS[cat.category] || Sliders;
       const desc = descMap[cat.category] || "Configuration profiles, master definitions, and administrative settings.";
+      const flattenedItems = cat.items.flatMap((item) =>
+        item.subItems?.length
+          ? item.subItems.map((sub) => ({
+              id: `${item.id}::${sub.id}`,
+              name: `${item.name} › ${sub.name}`,
+              category: item.categoryLabel,
+            }))
+          : [
+              {
+                id: item.id,
+                name: item.name,
+                category: item.categoryLabel,
+              },
+            ]
+      );
       return {
         id: cat.category,
         label: cat.label,
         icon: Icon,
-        countLabel: `${cat.items.length} Modules available`,
+        countLabel: `${flattenedItems.length} Modules available`,
         description: desc,
-        items: cat.items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          category: item.categoryLabel,
-        })),
+        items: flattenedItems,
         primaryActionLabel: "Configure Module",
       };
     });
   }, []);
 
-  const currentCategory = search?.category || "general";
+  const currentCategory = isMasterDataPath
+    ? "master"
+    : search?.category || "general";
 
-  // Automatically switch active category to current category when opened
+  // Automatically switch active category & sub-menu to current route when opened
   useEffect(() => {
     if (open) {
       setSearchQuery("");
       if (currentCategory && SETTING_CATEGORIES.some((c) => c.category === currentCategory)) {
         setActiveCategory(currentCategory);
       }
+      if (currentCategory === "master" && currentTab === "master_data") {
+        setActiveSubParentId("master_data");
+      } else {
+        setActiveSubParentId(null);
+      }
     }
-  }, [open, currentCategory]);
+  }, [open, currentCategory, currentTab]);
 
   // Click outside and ESC listeners
   useEffect(() => {
@@ -147,17 +174,61 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
     );
   }, [activeCategory]);
 
-  // Global search across all setting items & descriptions
+  const activeSubMenuParent = useMemo(() => {
+    if (!activeSubParentId) return null;
+    return (
+      selectedCategoryNode.items.find(
+        (item) => item.id === activeSubParentId && item.subItems?.length
+      ) ?? null
+    );
+  }, [selectedCategoryNode, activeSubParentId]);
+
+  // Global search across all setting items & nested sub-items
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    return ALL_SETTINGS.filter(
-      (s) =>
+    const results: {
+      key: string;
+      name: string;
+      badgeLabel: string;
+      item: SettingTreeItem;
+      subItem?: SettingSubItem;
+    }[] = [];
+
+    ALL_SETTINGS.forEach((s) => {
+      if (s.subItems?.length) {
+        s.subItems.forEach((sub) => {
+          if (
+            sub.name.toLowerCase().includes(q) ||
+            (sub.description || "").toLowerCase().includes(q) ||
+            s.name.toLowerCase().includes(q) ||
+            sub.id.toLowerCase().includes(q)
+          ) {
+            results.push({
+              key: `${s.id}::${sub.id}`,
+              name: sub.name,
+              badgeLabel: `${s.categoryLabel} › ${s.name}`,
+              item: s,
+              subItem: sub,
+            });
+          }
+        });
+      } else if (
         s.name.toLowerCase().includes(q) ||
         s.categoryLabel.toLowerCase().includes(q) ||
         s.description.toLowerCase().includes(q) ||
-        s.id.toLowerCase().includes(q),
-    );
+        s.id.toLowerCase().includes(q)
+      ) {
+        results.push({
+          key: s.id,
+          name: s.name,
+          badgeLabel: s.categoryLabel,
+          item: s,
+        });
+      }
+    });
+
+    return results;
   }, [searchQuery]);
 
   const handleSelectSetting = (item: SettingTreeItem) => {
@@ -167,6 +238,21 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
       search: {
         category: item.category,
         tab: item.id,
+      } as Record<string, unknown>,
+    });
+  };
+
+  const handleSelectSubSetting = (
+    parentItem: SettingTreeItem,
+    subItem: SettingSubItem
+  ) => {
+    setOpen(false);
+    navigate({
+      to: "/setting",
+      search: {
+        category: parentItem.category,
+        tab: parentItem.id,
+        section: subItem.id,
       } as Record<string, unknown>,
     });
   };
@@ -237,14 +323,36 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
             subtitle="Explore all system preferences, fleet masters, and administrative modules"
             collapsed={collapsed}
             categories={fullViewCategories}
-            activeItemId={currentTab}
+            activeItemId={
+              currentTab === "master_data" && currentSection
+                ? `master_data::${currentSection}`
+                : currentTab
+            }
             onSelectItem={(item) => {
+              if (item.id.includes("::")) {
+                const [parentId, subId] = item.id.split("::");
+                const parent = ALL_SETTINGS.find((s) => s.id === parentId);
+                const sub = parent?.subItems?.find((x) => x.id === subId);
+                if (parent && sub) {
+                  handleSelectSubSetting(parent, sub);
+                  return;
+                }
+              }
               const settingItem = ALL_SETTINGS.find((s) => s.id === item.id);
               if (settingItem) handleSelectSetting(settingItem);
             }}
             onConfigureModule={(cat) => {
               const firstItem = cat.items[0];
               if (firstItem) {
+                if (firstItem.id.includes("::")) {
+                  const [parentId, subId] = firstItem.id.split("::");
+                  const parent = ALL_SETTINGS.find((s) => s.id === parentId);
+                  const sub = parent?.subItems?.find((x) => x.id === subId);
+                  if (parent && sub) {
+                    handleSelectSubSetting(parent, sub);
+                    return;
+                  }
+                }
                 const settingItem = ALL_SETTINGS.find((s) => s.id === firstItem.id);
                 if (settingItem) handleSelectSetting(settingItem);
               }
@@ -268,7 +376,11 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
             {/* Bottom-Anchored Flyout Panel with 10px bottom & left margin */}
             <div
               ref={menuRef}
-              className={cn("fixed bottom-[10px] z-50 flex flex-col w-auto min-w-[460px] max-w-[500px] max-h-[calc(100vh-65px)] overflow-hidden rounded-2xl border border-slate-700/60 bg-[#0B1736]/98 p-0 text-slate-100 shadow-2xl backdrop-blur-2xl ring-1 ring-white/10 animate-in fade-in slide-in-from-left-2 duration-150", collapsed ? "left-[70px]" : "left-[210px]")}
+              className={cn(
+                "fixed bottom-[10px] z-50 flex flex-col w-auto min-w-[460px] max-h-[calc(100vh-65px)] overflow-hidden rounded-2xl border border-slate-700/60 bg-[#0B1736]/98 p-0 text-slate-100 shadow-2xl backdrop-blur-2xl ring-1 ring-white/10 animate-in fade-in slide-in-from-left-2 duration-150 transition-[max-width]",
+                activeSubMenuParent ? "max-w-[740px]" : "max-w-[500px]",
+                collapsed ? "left-[70px]" : "left-[210px]"
+              )}
             >
             {/* Top Search & Filter Header */}
             <div className="border-b border-slate-800/80 bg-slate-900/60 px-3 py-2.5">
@@ -309,7 +421,7 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
               </div>
             </div>
 
-            {/* Content Body: Instant Search Mode OR 2-Column Cascading Mode */}
+            {/* Content Body: Instant Search Mode OR Multi-Column Cascading Mode */}
             {searchQuery.trim() ? (
               /* Instant Search Results View */
               <div className="max-h-[68vh] min-h-[220px] overflow-y-auto overscroll-contain p-2 space-y-1 scrollbar-thin scrollbar-thumb-slate-800">
@@ -319,13 +431,20 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                     No settings found matching &ldquo;{searchQuery}&rdquo;
                   </div>
                 ) : (
-                  searchResults.map((item) => {
-                    const isSelected =
-                      item.id === currentTab && isSettingsRoute;
+                  searchResults.map(({ key, name, badgeLabel, item, subItem }) => {
+                    const isSelected = subItem
+                      ? item.id === currentTab &&
+                        subItem.id === currentSection &&
+                        isSettingsRoute
+                      : item.id === currentTab && isSettingsRoute;
                     return (
                       <div
-                        key={item.id}
-                        onClick={() => handleSelectSetting(item)}
+                        key={key}
+                        onClick={() =>
+                          subItem
+                            ? handleSelectSubSetting(item, subItem)
+                            : handleSelectSetting(item)
+                        }
                         className={cn(
                           "flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-xs transition-all group cursor-pointer",
                           isSelected
@@ -333,7 +452,7 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                             : "text-slate-200 hover:bg-slate-800/80 hover:text-white",
                         )}
                       >
-                        <span className="font-medium truncate">{item.name}</span>
+                        <span className="font-medium truncate">{name}</span>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span
                             className={cn(
@@ -343,7 +462,7 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                                 : "bg-slate-800 text-slate-300 border border-slate-700/60",
                             )}
                           >
-                            {item.categoryLabel}
+                            {badgeLabel}
                           </span>
                           {isSelected ? (
                             <Check className="h-3.5 w-3.5 text-white ml-1" />
@@ -357,10 +476,10 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                 )}
               </div>
             ) : (
-              /* 2-Column Categorized Cascading View */
+              /* 2/3-Column Categorized Cascading View */
               <div className="flex divide-x divide-slate-800/80 text-xs">
                 {/* Left Column: Categories List with Groups */}
-                <div className="flex w-[215px] flex-col py-2 max-h-[72vh] overflow-y-auto overscroll-contain space-y-3 scrollbar-thin scrollbar-thumb-slate-800">
+                <div className="flex w-[215px] shrink-0 flex-col py-2 max-h-[72vh] overflow-y-auto overscroll-contain space-y-3 scrollbar-thin scrollbar-thumb-slate-800">
                   {SETTING_CATEGORY_GROUPS.map((group) => (
                     <div key={group.groupLabel} className="space-y-0.5 px-1.5">
                       <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -375,12 +494,22 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                         const isActive =
                           cat.category === selectedCategoryNode.category;
 
+                        const handleSelectCat = () => {
+                          setActiveCategory(cat.category);
+                          setActiveSubParentId(
+                            cat.category === "master" &&
+                              currentTab === "master_data"
+                              ? "master_data"
+                              : null
+                          );
+                        };
+
                         return (
                           <button
                             key={cat.category}
                             type="button"
-                            onMouseEnter={() => setActiveCategory(cat.category)}
-                            onClick={() => setActiveCategory(cat.category)}
+                            onMouseEnter={handleSelectCat}
+                            onClick={handleSelectCat}
                             className={cn(
                               "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition-all duration-100 cursor-pointer group",
                               isActive
@@ -426,8 +555,8 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                   ))}
                 </div>
 
-                {/* Right Column: Sub-items List with Header & Precision Highlighting */}
-                <div className="flex w-[245px] flex-col py-2 bg-slate-950/40 max-h-[72vh] overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-slate-800">
+                {/* Middle Column: Sub-items List */}
+                <div className="flex w-[245px] shrink-0 flex-col py-2 bg-slate-950/40 max-h-[72vh] overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-slate-800">
                   {/* Category Subtitle Header */}
                   <div className="px-3 pb-2 mb-1 border-b border-slate-800/60 flex items-center justify-between">
                     <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
@@ -441,6 +570,8 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                   {/* Sub-item List */}
                   <div className="space-y-0.5 px-1.5">
                     {selectedCategoryNode.items.map((item: SettingTreeItem) => {
+                      const hasNestedSubItems = Boolean(item.subItems?.length);
+                      const isSubOpen = activeSubMenuParent?.id === item.id;
                       const isSelected =
                         item.id === currentTab && isSettingsRoute;
 
@@ -448,17 +579,39 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => handleSelectSetting(item)}
+                          onMouseEnter={() =>
+                            setActiveSubParentId(
+                              hasNestedSubItems ? item.id : null
+                            )
+                          }
+                          onClick={() =>
+                            hasNestedSubItems
+                              ? setActiveSubParentId(item.id)
+                              : handleSelectSetting(item)
+                          }
                           className={cn(
                             "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-all duration-100 group cursor-pointer",
                             isSelected
                               ? "bg-blue-600 text-white font-semibold shadow-md"
+                              : isSubOpen
+                              ? "bg-blue-600/20 text-blue-300 font-semibold border border-blue-500/30"
                               : "text-slate-300 hover:bg-slate-800/70 hover:text-white",
                           )}
                         >
                           <span className="font-medium truncate">{item.name}</span>
                           <div className="flex items-center gap-1 shrink-0">
-                            {isSelected ? (
+                            {hasNestedSubItems ? (
+                              <ChevronRight
+                                className={cn(
+                                  "h-3.5 w-3.5 shrink-0 transition-transform",
+                                  isSelected
+                                    ? "text-white"
+                                    : isSubOpen
+                                    ? "text-blue-400 translate-x-0.5"
+                                    : "text-slate-400 group-hover:text-white",
+                                )}
+                              />
+                            ) : isSelected ? (
                               <Check className="h-3.5 w-3.5 text-white ml-1" />
                             ) : (
                               <ArrowRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 ml-1" />
@@ -469,6 +622,56 @@ export function SettingsMenu({ collapsed }: { collapsed?: boolean }) {
                     })}
                   </div>
                 </div>
+
+                {/* Right Column (3rd Level): Nested Master Data Sub-modules */}
+                {activeSubMenuParent?.subItems && (
+                  <div className="flex w-[240px] shrink-0 flex-col py-2 bg-slate-950/70 max-h-[72vh] overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-slate-800 animate-in fade-in slide-in-from-left-1 duration-150">
+                    <div className="px-3 pb-2 mb-1 border-b border-slate-800/60 flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-slate-300">
+                        {activeSubMenuParent.name}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        {activeSubMenuParent.subItems.length} items
+                      </span>
+                    </div>
+
+                    <div className="space-y-0.5 px-1.5">
+                      {activeSubMenuParent.subItems.map((sub) => {
+                        const isSubSelected =
+                          currentTab === activeSubMenuParent.id &&
+                          currentSection === sub.id &&
+                          isSettingsRoute;
+
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            onClick={() =>
+                              handleSelectSubSetting(activeSubMenuParent, sub)
+                            }
+                            className={cn(
+                              "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-all duration-100 group cursor-pointer",
+                              isSubSelected
+                                ? "bg-blue-600 text-white font-semibold shadow-md"
+                                : "text-slate-300 hover:bg-slate-800/70 hover:text-white",
+                            )}
+                          >
+                            <span className="font-medium truncate">
+                              {sub.name}
+                            </span>
+                            <div className="flex items-center gap-1 shrink-0">
+                              {isSubSelected ? (
+                                <Check className="h-3.5 w-3.5 text-white ml-1" />
+                              ) : (
+                                <ArrowRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 ml-1" />
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

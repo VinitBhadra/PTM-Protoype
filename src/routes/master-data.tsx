@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DepotMasterDataPage } from "@/components/setting/master/DepotMasterDataPage";
+import type { MasterTabId } from "@/components/setting/master/masterReportConfig";
 
 export const Route = createFileRoute("/master-data")({
+  validateSearch: (search: Record<string, unknown>): { section?: string } => ({
+    section:
+      typeof search["section"] === "string" ? search["section"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Master Data & Cross-Reference — Trakzee" },
@@ -21,5 +26,10 @@ export const Route = createFileRoute("/master-data")({
       },
     ],
   }),
-  component: DepotMasterDataPage,
+  component: MasterDataRouteComponent,
 });
+
+function MasterDataRouteComponent() {
+  const search = Route.useSearch();
+  return <DepotMasterDataPage initialTab={search.section as MasterTabId | undefined} />;
+}
